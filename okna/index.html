@@ -48,6 +48,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
 input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:9px;background:#fff;border:3px solid var(--ch)}
 .vy{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;margin:8px 0 4px}
 .vy button{min-height:46px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--li);font-weight:560;font-size:15px;padding:4px 6px;transition:transform .12s}
+#ro button{font-size:14px;padding:4px 2px}
 .vy button:active{transform:scale(.97)}
 .vy button[aria-pressed=true]{background:var(--ch);color:#fff;box-shadow:none}
 .pod{font-size:14px;color:var(--se);margin-top:9px}
@@ -238,12 +239,14 @@ const Scena = (() => {
 })();
 
 const $ = s => document.querySelector(s), q = new URLSearchParams(location.search), chi = t => t.replace(/[<>&"]/g, '').trim();
-const F = chi(q.get('f') || '').slice(0, 26) || 'оконной фирмы', svoya = q.get('a') === '1' /* строка про скидку в январе */, GO = (q.get('g') ? chi(q.get('g')) : 'Астана,Алматы,Караганда,Другой город').split(',').slice(0, 4);
+// адрес: f фирма, c код города, g свои города через запятую, v=okno открыть с окна, a=1 строка про скидку в январе
+const GK = { ast: 'Астана', alm: 'Алматы', kar: 'Караганда', uka: 'Усть-Каменогорск', akt: 'Актобе', aktau: 'Актау', pav: 'Павлодар', atr: 'Атырау', ura: 'Уральск', shm: 'Шымкент', tar: 'Тараз', kos: 'Костанай', eki: 'Экибастуз', ptr: 'Петропавловск', rid: 'Риддер' };
+const F = chi(q.get('f') || '').slice(0, 26) || 'оконной фирмы', svoya = q.get('a') === '1', GO = (q.get('g') ? chi(q.get('g')) : (GK[q.get('c')] ? GK[q.get('c')] + ',Другой город' : 'Астана,Алматы,Караганда,Другой город')).split(',').slice(0, 4);
 document.querySelectorAll('[data-f]').forEach(e => e.textContent = 'для ' + F); document.title = `Пример: расчёт балкона и окон для ${F}`;
 $('#go').innerHTML = GO.map(g => `<button type="button" data-v="${g}"${g.length > 13 ? ' style="font-size:14px"' : ''}>${g}</button>`).join('');
 const nb = '\u202f', nu = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, nb), tg = n => nu(n) + '\u00a0₸', dr = n => String(+n.toFixed(2)).replace('.', ',');
 const C = { tep: 55000, hol: 32000, vag: 12000, pan: 9000, ust: 9000, otk: 7000 };
-const S = { vid: 'bal', L: 4, H: 1.5, ost: 'tep', otd: 'vag', W: 1.5, HW: 1.4, mon: 'otk', ne: false, go: GO[0] };
+const S = { vid: q.get('v') === 'okno' ? 'okno' : 'bal', L: 4, H: 1.5, ost: 'tep', otd: 'vag', W: 1.5, HW: 1.4, mon: 'otk', ne: false, go: GO[0] };
 // размер не знает: считаем вилку между самым частым маленьким и большим
 const VI = { bal: [{ L: 3, H: 1.5 }, { L: 6, H: 1.5 }], okno: [{ W: .7, HW: 1.4 }, { W: 2.1, HW: 1.4 }] };
 const cena = z => { const k = C.tep / 55000; let s;
@@ -252,7 +255,7 @@ const cena = z => { const k = C.tep / 55000; let s;
   return Math.round(s / 1000) * 1000 };
 const vilka = z => z.ne ? VI[z.vid].map(r => cena({ ...z, ...r })) : [cena(z)], suma = z => { const v = vilka(z); return v[1] ? `от ${nu(v[0])} до ${tg(v[1])}` : tg(v[0]) };
 const chto = z => z.ne ? `${z.vid === 'bal' ? 'Балкон' : 'Окно'}, размер уточнить на замере, ${z.vid === 'bal' ? `${z.ost === 'tep' ? 'тёплое' : 'холодное'} остекление, ${{ vag: 'вагонка', pan: 'панели', no: 'без отделки' }[z.otd]}` : { okno: 'без установки', ust: 'с установкой', otk: 'с установкой и откосами' }[z.mon]}` : z.vid === 'bal' ? `Балкон ${dr(z.L)} × ${dr(z.H)} м, ${z.ost === 'tep' ? 'тёплое' : 'холодное'} остекление, ${{ vag: 'вагонка', pan: 'панели', no: 'без отделки' }[z.otd]}` : `Окно ${dr(z.W)} × ${dr(z.HW)} м, ${{ okno: 'без установки', ust: 'с установкой', otk: 'с установкой и откосами' }[z.mon]}`;
-const VR = [], pri = (m, im, g, o) => { const d = new Date(); d.setDate(d.getDate() - 1); d.setHours(0, m, 0, 0); VR.push({ st: '', ...S, ...o, d, im, go: GO[g % GO.length] }) };
+const VR = [], pri = (m, im, g, o) => { const d = new Date(); d.setDate(d.getDate() - 1); d.setHours(0, m, 0, 0); const gg = GO.filter(x => x !== 'Другой город'), g1 = gg.length ? gg : GO; VR.push({ st: '', ...S, vid: 'bal', ...o, d, im, go: g1[g % g1.length] }) };
 pri(23 * 60 + 17, 'Айдар', 0, { L: 6, H: 1.5, otd: 'vag' }); pri(21 * 60 + 52, 'Светлана', 1, { L: 3.2, H: 1.4, otd: 'pan' }); pri(18 * 60 + 40, 'Марат', 0, { vid: 'okno', W: 2.1, HW: 1.4, st: 'zam' }); pri(12 * 60 + 6, 'Ольга', 2, { ne: true, ost: 'hol', otd: 'no' });
 
 function klient() { const b = S.vid === 'bal', c = vilka(S)[0];
@@ -281,6 +284,6 @@ $('#te').oninput = e => { let d = e.target.value.replace(/\D/g, ''); if (!d) ret
 $('#te').onkeydown = e => { if (e.key === 'Backspace' && e.target.value === '+7') e.target.value = '' };
 $('#fo').onsubmit = e => { e.preventDefault(); const im = chi($('#im').value), te = $('#te').value, os = $('#os'); if (!im || te.replace(/\D/g, '').length < 11) { os.textContent = !im ? 'Напишите имя, чтобы было к кому обратиться' : 'Не хватает цифр. Наберите номер целиком, начиная с +7'; os.hidden = false; (!im ? $('#im') : $('#te')).focus(); return }
   VR.unshift({ ...S, d: new Date(), im, te, st: '', no: 1 }); $('#dg').close(); $('#fo').reset(); ekran(true, true) };
-klient(); menedzher(); Scena.set({}, 'vse');
+klient(); menedzher(); Scena.set({ vid: S.vid }, 'vse');
 </script>
 </body></html>
