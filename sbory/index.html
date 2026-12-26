@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#16203a">
+<title>Прототип платформы сборов</title>
+<meta property="og:title" content="Прототип платформы сборов">
+<meta property="og:description" content="Данные вымышлены, деньги не принимает">
+<meta property="og:image" content="https://token1267.github.io/primery/sbory/prevyu.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233691ff'/%3E%3Cpath d='M16 24s-8-4.700-8-10.200A4.400 4.400 0 0 1 16 11a4.400 4.400 0 0 1 8 2.800C24 19.300 16 24 16 24z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<div class="polosa-proto">
+  <p>Прототип, всё вымышлено. <span>Деньги не принимает</span></p>
+  <button type="button" id="kak" aria-expanded="false" aria-controls="podskazka">Как смотреть</button>
+</div>
+<section id="podskazka" class="podskazka" hidden>
+  <ol>
+    <li>Откройте сбор и помогите на любую сумму. Оплата ненастоящая.</li>
+    <li>Сделайте свою ссылку и откройте её в новой вкладке, как друг.</li>
+    <li>Вернитесь в кабинет: видно, кто пришёл и сколько собрали.</li>
+    <li>В кабинете фонда все ссылки вместе и отчёт для Excel.</li>
+  </ol>
+  <button type="button" id="zanovo">Начать заново</button>
+</section>
+<header class="shapka"><a href="#/sbor/aidana" id="fond"></a></header>
+<main id="ekran" tabindex="-1"></main>
+<nav class="pult" aria-label="Экраны прототипа">
+  <a href="#/sbor/aidana" data-str="sbor">Сбор</a>
+  <a href="#/ssylka" data-str="ssylka">Моя ссылка</a>
+  <a href="#/kabinet" data-str="kabinet">Кабинет</a>
+  <a href="#/fond" data-str="fond">Фонд</a>
+</nav>
+<dialog id="bank" aria-labelledby="bank-zag"></dialog>
+<p class="tiho" id="vsluh" role="status"></p>
+<script src="dannye.js"></script>
+<script src="risunki.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
