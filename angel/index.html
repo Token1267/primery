@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#dcebf7">
+<title>Голова ангела, превью</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:linear-gradient(#dcebf7,#f7f3ea);color:#3b4a5c;font:500 17px/1.35 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;
+ height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+ padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 12px);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage{touch-action:none;cursor:grab;width:min(100vw,calc((100dvh - 90px)*.75),600px);aspect-ratio:3/4;outline-offset:-6px}
+#stage:active{cursor:grabbing}
+canvas{width:100%;height:100%;display:block}
+p{min-height:1.4em;text-align:center;padding:0 20px}
+</style>
+</head>
+<body>
+<div id="stage" tabindex="0" role="img" aria-label="Голова ангела со всех сторон. Стрелки поворачивают модель"><canvas id="c" width="600" height="800"></canvas></div>
+<p id="t" aria-live="polite">загружаю</p>
+<script>
+const N=60,ROWS=3,cv=document.getElementById('c'),cx=cv.getContext('2d'),st=document.getElementById('stage'),t=document.getElementById('t')
+const im=[...Array(ROWS)].map(()=>Array(N)),mod=n=>((n%N)+N)%N
+let yaw=0,pit=1,vel=0,down=false,px=0,py=0,last='',touched=false,ready=0,mt=0
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
+const src=(r,i)=>`kadry/${r}_${String(i).padStart(2,'0')}.webp`
+function load(r,i){return new Promise(ok=>{const a=new Image();a.onload=()=>{im[r][i]=a;ready++;ok()};a.onerror=ok;a.src=src(r,i)})}
+function near(r,i){for(let d=0;d<N/2;d++){const a=im[r][mod(i+d)]||im[r][mod(i-d)];if(a)return a}return null}
+function draw(){
+  const r=Math.max(0,Math.min(ROWS-1,Math.round(pit))),i=mod(Math.round(yaw)),a=near(r,i)||near(1,i)
+  if(a&&a.src!==last){cx.clearRect(0,0,600,800);cx.drawImage(a,100,0,600,800,0,0,600,800);last=a.src}
+}
+function tick(){
+  if(!down){
+    if(!touched&&!calm)yaw+=.09
+    else if(Math.abs(vel)>.01){yaw+=vel;vel*=.94}
+  }
+  draw();requestAnimationFrame(tick)
+}
+st.addEventListener('pointerdown',e=>{down=touched=true;vel=0;px=e.clientX;py=e.clientY;st.setPointerCapture(e.pointerId);t.textContent=''})
+st.addEventListener('pointermove',e=>{if(!down)return
+  const w=st.clientWidth,dx=(e.clientX-px)/w*N*.62,dy=(e.clientY-py)/w*4
+  yaw-=dx;vel=Math.max(-1,Math.min(1,-dx*.8));mt=e.timeStamp;pit=Math.max(0,Math.min(ROWS-1,pit+dy));px=e.clientX;py=e.clientY})
+for(const n of ['pointerup','pointercancel'])st.addEventListener(n,e=>{down=false;if(calm||e.timeStamp-mt>80)vel=0})
+st.addEventListener('contextmenu',e=>e.preventDefault())
+st.addEventListener('keydown',e=>{const k={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!k)return
+  e.preventDefault();touched=true;yaw=Math.round(yaw)+k[0];pit=Math.max(0,Math.min(ROWS-1,Math.round(pit)+k[1]));t.textContent=''})
+;(async()=>{
+  await load(1,0);draw();requestAnimationFrame(tick)
+  t.textContent='покрутите пальцем'
+  for(const r of [1,2,0])for(const step of [4,2,1]){
+    const q=[];for(let i=0;i<N;i+=step)if(!im[r][i])q.push(load(r,i));await Promise.all(q)}
+})()
+</script>
+</body>
+</html>
